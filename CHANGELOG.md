@@ -35,3 +35,12 @@
 - **Concepts explained:** Геокодирование и Forecast — два шага одной цепочки; внутренний контракт функции API-функции (`fetchCurrentWeather`) может включать данные, полученные на предыдущем шаге; граница между внутренним контрактом и внешним API.
 - **Skills used:** /options, /log-decision
 - **TODO:** Расширить контракт `WeatherData` полями `latitude` и `longitude` (в `weatherApi.ts` и потребителях); затем реализовать reducer для коллекции сохранённых локаций с per-item lifecycle и `useLocalStorage`.
+
+## 2026-12-13 — Feature 4: реализация Saved Locations
+
+- **Did:** Реализованы добавление и удаление сохранённых локаций с хранением координат, единиц измерения и погодных данных для каждой локации. Состояния коллекции и per-item lifecycle (`idle`, `loading`, `success`, `error`) управляются через `useReducer`; погода обновляется отдельно для каждой локации по сохранённым координатам Open-Meteo, ошибки обрабатываются, запросы отменяются через `AbortController` в cleanup эффекта. Saved Locations интегрированы в `WeatherDashboardLayout`; добавлены тесты для reducer, hooks и компонентов.
+- **Options considered:** Ранее зафиксированные решения — `useReducer` для коллекции сохранённых локаций (запись от 2026-12-11) и координаты из результата текущей погоды, вариант A/D1 (запись от 2026-12-12); чтение — `docs/hooks.md` → Advanced Hooks (`useReducer`), Basic Hooks (`useEffect`).
+- **Decision & justification:** Реализованы ранее зафиксированные решения по `useReducer` и источнику координат (D1); новые gated-решения на этом шаге не пересматривались.
+- **Concepts explained:** Чистый reducer и per-item fetch lifecycle; отмена запросов через cleanup эффекта; хранение units и погодных данных на уровне каждой локации.
+- **Skills used:** /review
+- **TODO:** Feature 5 (`useLocalStorage`) и Feature 7 (Error Boundary) — отдельными следующими шагами; фактические результаты проверок записать после их запуска.
