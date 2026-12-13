@@ -26,11 +26,16 @@ const geocodingData = {
   ],
 };
 
-const forecastData = {
-  current: {
-    temperature_2m: 18.5,
-    weather_code: 2,
-  },
+const geocodingDataWithoutCountry = {
+  results: [{ latitude: 52.52, longitude: 13.405, name: 'Berlin' }],
+};
+
+const metricForecastData = {
+  current: { temperature_2m: 18.5, weather_code: 2 },
+};
+
+const imperialForecastData = {
+  current: { temperature_2m: 65.3, weather_code: 2 },
 };
 
 const signal = new AbortController().signal;
@@ -45,18 +50,21 @@ afterEach(() => {
   fetchMock.mockReset();
 });
 
-describe('fetchCurrentWeather: successful requests', () => {
-  it('fetches current weather with metric units', async () => {
+describe('fetchCurrentWeather: metric units', () => {
+  it('fetches weather and builds correct API requests', async () => {
     fetchMock
       .mockResolvedValueOnce(createJsonResponse(geocodingData))
-      .mockResolvedValueOnce(createJsonResponse(forecastData));
+      .mockResolvedValueOnce(createJsonResponse(metricForecastData));
 
     const result = await fetchCurrentWeather('Berlin', 'metric', signal);
 
     expect(result).toEqual({
       city: 'Berlin',
       country: 'Germany',
+      latitude: 52.52,
+      longitude: 13.405,
       temperature: 18.5,
+      tempC: 18.5,
       weatherCode: 2,
     });
 
@@ -80,28 +88,30 @@ describe('fetchCurrentWeather: successful requests', () => {
     expect(geocodingInit?.signal).toBe(signal);
     expect(forecastInit?.signal).toBe(signal);
   });
+});
 
-  it('uses fahrenheit for imperial units', async () => {
+describe('fetchCurrentWeather: imperial units', () => {
+  it('fetches Fahrenheit and converts the stored temperature to Celsius', async () => {
     fetchMock
       .mockResolvedValueOnce(createJsonResponse(geocodingData))
-      .mockResolvedValueOnce(createJsonResponse(forecastData));
+      .mockResolvedValueOnce(createJsonResponse(imperialForecastData));
 
-    await fetchCurrentWeather('Berlin', 'imperial', signal);
+    const result = await fetchCurrentWeather('Berlin', 'imperial', signal);
 
     const [forecastInput] = fetchMock.mock.calls[1];
     const forecastUrl = new URL(String(forecastInput));
 
     expect(forecastUrl.searchParams.get('temperature_unit')).toBe('fahrenheit');
+    expect(result.temperature).toBe(65.3);
+    expect(result.tempC).toBeCloseTo(18.5, 1);
   });
+});
 
+describe('fetchCurrentWeather: optional geocoding data', () => {
   it('returns an empty country when country is missing', async () => {
-    const responseWithoutCountry = {
-      results: [{ latitude: 52.52, longitude: 13.405, name: 'Berlin' }],
-    };
-
     fetchMock
-      .mockResolvedValueOnce(createJsonResponse(responseWithoutCountry))
-      .mockResolvedValueOnce(createJsonResponse(forecastData));
+      .mockResolvedValueOnce(createJsonResponse(geocodingDataWithoutCountry))
+      .mockResolvedValueOnce(createJsonResponse(metricForecastData));
 
     const result = await fetchCurrentWeather('Berlin', 'metric', signal);
 
@@ -109,7 +119,7 @@ describe('fetchCurrentWeather: successful requests', () => {
   });
 });
 
-describe('fetchCurrentWeather: request errors', () => {
+describe('fetchCurrentWeather: geocoding errors', () => {
   it('throws an error when geocoding request fails', async () => {
     fetchMock.mockResolvedValueOnce(createJsonResponse({}, 500));
 
@@ -129,26 +139,46 @@ describe('fetchCurrentWeather: request errors', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('throws an error when forecast request fails', async () => {
+describe('fetchCurrentWeather: forecast errors', () => {
+  it('throws WeatherHttpError when forecast request fails', async () => {
     fetchMock
       .mockResolvedValueOnce(createJsonResponse(geocodingData))
       .mockResolvedValueOnce(createJsonResponse({}, 500));
 
-    await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toThrow(
-      'Failed to fetch weather',
-    );
+    await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toMatchObject({
+      name: 'WeatherHttpError',
+      status: 500,
+    });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+});
 
-  it('propagates network errors', async () => {
+describe('fetchCurrentWeather: network and abort errors', () => {
+  it('propagates geocoding network errors', async () => {
     const networkError = new TypeError('Network error');
     fetchMock.mockRejectedValueOnce(networkError);
 
     await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toBe(networkError);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('wraps forecast network errors in WeatherNetworkError', async () => {
+    const networkError = new TypeError('Network error');
+
+    fetchMock
+      .mockResolvedValueOnce(createJsonResponse(geocodingData))
+      .mockRejectedValueOnce(networkError);
+
+    await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toMatchObject({
+      name: 'WeatherNetworkError',
+      cause: networkError,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('propagates abort errors', async () => {
@@ -158,14 +188,14 @@ describe('fetchCurrentWeather: request errors', () => {
       .mockResolvedValueOnce(createJsonResponse(geocodingData))
       .mockRejectedValueOnce(abortError);
 
-    await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toThrow(abortError);
+    await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toBe(abortError);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 
 describe('fetchCurrentWeather: invalid geocoding responses', () => {
-  it('throws an error when geocoding response has invalid structure', async () => {
+  it('rejects invalid geocoding structure', async () => {
     fetchMock.mockResolvedValueOnce(createJsonResponse({ results: null }));
 
     await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toThrow(
@@ -175,7 +205,7 @@ describe('fetchCurrentWeather: invalid geocoding responses', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('throws an error when geocoding coordinates are invalid', async () => {
+  it('rejects invalid geocoding coordinates', async () => {
     const invalidGeocodingData = {
       results: [{ latitude: '52.52', longitude: 13.405, name: 'Berlin' }],
     };
@@ -189,7 +219,7 @@ describe('fetchCurrentWeather: invalid geocoding responses', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('throws an error when geocoding response contains invalid JSON', async () => {
+  it('rejects invalid geocoding JSON', async () => {
     fetchMock.mockResolvedValueOnce(createInvalidJsonResponse());
 
     await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toThrow(
@@ -201,7 +231,7 @@ describe('fetchCurrentWeather: invalid geocoding responses', () => {
 });
 
 describe('fetchCurrentWeather: invalid forecast responses', () => {
-  it('throws an error when forecast current data is missing', async () => {
+  it('rejects missing forecast current data', async () => {
     fetchMock
       .mockResolvedValueOnce(createJsonResponse(geocodingData))
       .mockResolvedValueOnce(createJsonResponse({ current: null }));
@@ -213,14 +243,12 @@ describe('fetchCurrentWeather: invalid forecast responses', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('throws an error when forecast temperature is invalid', async () => {
-    const invalidForecastData = {
-      current: { temperature_2m: '18.5', weather_code: 2 },
-    };
-
-    fetchMock
-      .mockResolvedValueOnce(createJsonResponse(geocodingData))
-      .mockResolvedValueOnce(createJsonResponse(invalidForecastData));
+  it('rejects invalid forecast temperature', async () => {
+    fetchMock.mockResolvedValueOnce(createJsonResponse(geocodingData)).mockResolvedValueOnce(
+      createJsonResponse({
+        current: { temperature_2m: '18.5', weather_code: 2 },
+      }),
+    );
 
     await expect(fetchCurrentWeather('Berlin', 'metric', signal)).rejects.toThrow(
       'Invalid response from weather service',
@@ -229,7 +257,7 @@ describe('fetchCurrentWeather: invalid forecast responses', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('throws an error when forecast response contains invalid JSON', async () => {
+  it('rejects invalid forecast JSON', async () => {
     fetchMock
       .mockResolvedValueOnce(createJsonResponse(geocodingData))
       .mockResolvedValueOnce(createInvalidJsonResponse());

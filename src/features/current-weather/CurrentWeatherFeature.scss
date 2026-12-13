@@ -10,6 +10,21 @@
     margin: 28px 0 0;
     color: #dc2626;
   }
+  &__add {
+    align-self: flex-start;
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #64748b;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
 }
 
 @media (max-width: 480px) {

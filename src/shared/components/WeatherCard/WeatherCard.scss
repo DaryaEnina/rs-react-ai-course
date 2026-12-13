@@ -65,6 +65,45 @@
     color: #64748b;
     font-size: 18px;
   }
+
+  &--compact {
+    padding: 20px;
+    border-radius: 18px;
+
+    .weather-card__header {
+      align-items: flex-start;
+    }
+
+    .weather-card__city {
+      font-size: 18px;
+    }
+
+    .weather-card__label {
+      padding: 5px 8px;
+      font-size: 10px;
+    }
+
+    .weather-card__data {
+      margin-top: 18px;
+    }
+
+    .weather-card__main {
+      gap: 14px;
+    }
+
+    .weather-card__icon {
+      font-size: 44px;
+    }
+
+    .weather-card__temperature {
+      font-size: 42px;
+    }
+
+    .weather-card__description {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+  }
 }
 
 @media (max-width: 480px) {
@@ -78,6 +117,26 @@
 
     &__main {
       gap: 16px;
+    }
+
+    &--compact {
+      padding: 18px;
+
+      .weather-card__city {
+        font-size: 16px;
+      }
+
+      .weather-card__main {
+        gap: 10px;
+      }
+
+      .weather-card__icon {
+        font-size: 36px;
+      }
+
+      .weather-card__temperature {
+        font-size: 36px;
+      }
     }
   }
 }

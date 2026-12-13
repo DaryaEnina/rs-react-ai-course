@@ -1,5 +1,5 @@
 import type { Units } from '../../types/units';
-import { WeatherIcon } from './../WeatherIcon/WeatherIcon';
+import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import './WeatherCard.scss';
 
 interface WeatherCardProps {
@@ -9,6 +9,7 @@ interface WeatherCardProps {
   units: Units;
   description: string;
   icon: string;
+  variant?: 'default' | 'compact';
 }
 
 export function WeatherCard({
@@ -18,12 +19,15 @@ export function WeatherCard({
   units,
   description,
   icon,
+  variant = 'default',
 }: WeatherCardProps) {
   return (
-    <article className="weather-card">
+    <article className={`weather-card weather-card--${variant}`}>
       <header className="weather-card__header">
         <h2 className="weather-card__city">{country ? `${city}, ${country}` : city}</h2>
-        <span className="weather-card__label">Current weather</span>
+        <span className="weather-card__label">
+          {variant === 'compact' ? 'Saved location' : 'Current weather'}
+        </span>
       </header>
 
       <div className="weather-card__data">

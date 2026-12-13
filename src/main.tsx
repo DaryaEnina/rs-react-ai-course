@@ -19,7 +19,7 @@ import './shared/styles/global.scss';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
-  throw new Error('Root element #root was not found in index.html');
+  throw new TypeError('Root element #root was not found in index.html');
 }
 
 createRoot(rootElement).render(

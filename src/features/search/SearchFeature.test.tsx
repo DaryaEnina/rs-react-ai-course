@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SearchFeature } from './SearchFeature';
 
-describe('SearchFeature', () => {
+describe('SearchFeature: city search', () => {
   it('renders the city input and search button', () => {
     render(<SearchFeature onSearch={vi.fn()} units="metric" onUnitsChange={vi.fn()} />);
 
@@ -50,7 +50,9 @@ describe('SearchFeature', () => {
 
     expect(input).toHaveValue('');
   });
+});
 
+describe('SearchFeature: temperature units', () => {
   it('calls onUnitsChange when temperature units are selected', async () => {
     const user = userEvent.setup();
     const onUnitsChange = vi.fn();
