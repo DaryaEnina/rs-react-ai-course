@@ -1,4 +1,7 @@
 import type { Units } from '../../../shared/types/units';
+import { WeatherHttpError } from './weatherErrors/WeatherHttpError';
+import { WeatherNetworkError } from './weatherErrors/WeatherNetworkError';
+import { WeatherResponseError } from './weatherErrors/WeatherResponseError';
 
 export interface ForecastData {
   temperature: number;
@@ -11,30 +14,6 @@ interface ForecastResponse {
     temperature_2m: number;
     weather_code: number;
   };
-}
-
-export class WeatherNetworkError extends Error {
-  constructor(cause: unknown) {
-    super('Unable to connect to weather service', { cause });
-    this.name = 'WeatherNetworkError';
-  }
-}
-
-export class WeatherResponseError extends Error {
-  constructor(cause?: unknown) {
-    super('Invalid response from weather service', { cause });
-    this.name = 'WeatherResponseError';
-  }
-}
-
-export class WeatherHttpError extends Error {
-  readonly status: number;
-
-  constructor(status: number) {
-    super(`Weather service returned HTTP ${status}`);
-    this.name = 'WeatherHttpError';
-    this.status = status;
-  }
 }
 
 function isAbortError(error: unknown): boolean {

@@ -4,7 +4,7 @@ import type { SavedLocation } from '../../shared/types/savedLocation';
 import type { ForecastData } from '../current-weather/api/forecastApi';
 import type { RefreshableLocation } from './hooks/useSavedLocationRefresh';
 import { SavedLocationsFeature } from './SavedLocationsFeature';
-import { WeatherNetworkError } from '../current-weather/api/forecastApi';
+import { WeatherNetworkError } from '../current-weather/api/weatherErrors/WeatherNetworkError';
 
 const berlin: SavedLocation = {
   id: '52.52-13.405',

@@ -50,7 +50,11 @@ function SavedLocationItem({
     <li className="saved-locations__item">
       <div className="saved-locations__content">
         <SavedLocationWeather location={location} />
-        <SavedLocationStatus status={location.status} error={location.error} />
+        <SavedLocationStatus
+          status={location.status}
+          error={location.error}
+          hasWeather={Boolean(location.weather)}
+        />
       </div>
 
       <SavedLocationActions

@@ -1,10 +1,8 @@
 import { useEffect } from 'react';
 import type { SavedLocation } from '../../../shared/types/savedLocation';
-import {
-  WeatherNetworkError,
-  WeatherResponseError,
-  type ForecastData,
-} from '../../current-weather/api/forecastApi';
+import { WeatherNetworkError } from '../../current-weather/api/weatherErrors/WeatherNetworkError';
+import { WeatherResponseError } from '../../current-weather/api/weatherErrors/WeatherResponseError';
+import type { ForecastData } from './../../current-weather/api/forecastApi';
 
 export type RefreshableLocation = Pick<SavedLocation, 'id' | 'latitude' | 'longitude' | 'units'>;
 
@@ -78,5 +76,4 @@ export function useSavedLocationRefresh({
     onRefreshSuccess,
     onRefreshError,
   ]);
-  
 }
