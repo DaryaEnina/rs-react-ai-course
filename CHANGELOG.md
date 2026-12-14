@@ -52,3 +52,20 @@
 - **Decision & justification:** Студент зафиксировал вариант A: persistence выносится в отдельный универсальный хук, `useSavedLocations` сохраняет только устойчивую часть локаций без `status`/`error`, чтобы временное состояние загрузки не восстанавливалось после перезагрузки, а существующий reducer остаётся независимым от `localStorage` и единственным источником истины.
 - **Concepts explained:** Lazy initializer у `useReducer`; эффект синхронизации без cleanup при отсутствии подписок и async-операций; `unknown` и сужение данных runtime-валидатором вместо `any`; стабильность колбэков и влияние литералов на зависимости; недоступность `window.localStorage` в приватных режимах и при квоте; persisted-DTO как отделение устойчивых данных от per-item lifecycle; проверка жизненного цикла показала, что восстановленный `status: 'idle'` сам запрос не запускает (эффект обновления управляется `refreshVersion` и ручным refresh), поэтому автообновления после reload нет — только показ сохранённого кэша погоды.
 - **TODO:** Feature 7 (Error Boundary) — следующим отдельным шагом.
+
+## 2026-12-14 — Feature 7: Error Boundary decisions
+
+- **Did:** Recorded architectural decisions for Error Boundary implementation before coding.
+- **Options considered:**
+  - Boundary placement: single root boundary in App.tsx wrapping WeatherDashboardLayout vs per-feature boundaries vs hybrid
+  - Fallback UI: generic message + retry vs detailed error + dismiss vs dev/prod split
+  - Logging: console.error with stack vs external service vs minimal
+  - Test trigger: header button (always visible) vs hidden test-only vs fallback-embedded vs dev-tools
+- **Decision & justification:**
+  - Boundary wraps WeatherDashboardLayout directly in App.tsx (single root) — simpler for this learning task; production would use per-feature boundaries.
+  - Test button placed in Header, always visible (not dev-only) to demonstrate boundary.
+  - Fallback shows retry option for recovery.
+  - Errors logged to console with component stack.
+- **Concepts explained:** Error Boundary as class component (only one allowed); componentDidCatch/getDerivedStateFromError lifecycle; fallback UI replaces errored subtree; reset clears error state for retry.
+- **TODO:** Implement ErrorBoundary component, tests, integrate into App.tsx, add test button in Header.
+- **Skills used:** /options, /log-decision

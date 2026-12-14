@@ -7,7 +7,12 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 import { WeatherDashboardLayout } from './../layouts/WeatherDashboardLayout/WeatherDashboardLayout';
+import { ErrorBoundary } from '../shared/components/ErrorBoundary/ErrorBoundary';
 
 export function App() {
-  return <WeatherDashboardLayout />;
+  return (
+    <ErrorBoundary>
+      <WeatherDashboardLayout />
+    </ErrorBoundary>
+  );
 }
