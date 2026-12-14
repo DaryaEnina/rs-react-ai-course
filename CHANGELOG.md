@@ -69,3 +69,16 @@
 - **Concepts explained:** Error Boundary as class component (only one allowed); componentDidCatch/getDerivedStateFromError lifecycle; fallback UI replaces errored subtree; reset clears error state for retry.
 - **TODO:** Implement ErrorBoundary component, tests, integrate into App.tsx, add test button in Header.
 - **Skills used:** /options, /log-decision
+
+## 2026-12-14 — Feature 7: Error Boundary implementation
+
+- **Did:** Implemented Error Boundary as a class component in `src/shared/components/ErrorBoundary/ErrorBoundary.tsx` with fallback UI, retry functionality, and console logging. Integrated into `App.tsx` wrapping `WeatherDashboardLayout`. Added test trigger button in Header of `WeatherDashboardLayout` (always visible). Created unit tests covering render, fallback, error logging, and retry behavior.
+- **Options considered:** Single root boundary in App.tsx vs per-feature boundaries; always-visible test button vs dev-only; fallback with retry vs dismiss-only; console logging with component stack.
+- **Decision & justification:**
+  - Boundary wraps WeatherDashboardLayout in App.tsx — simpler for learning task; production would use per-feature boundaries.
+  - Test button in Header, always visible — demonstrates boundary per TASK.md requirement.
+  - Fallback shows retry for recovery — user can recover without reload.
+  - Errors logged to console with component stack — meets logging requirement.
+- **Concepts explained:** Error Boundary as class component (only one allowed); getDerivedStateFromError/componentDidCatch lifecycle; fallback UI replaces errored subtree; reset clears error state for retry.
+- **TODO:** Run full check suite (test, lint, format, build) to confirm all pass.
+- **Skills used:** /review
