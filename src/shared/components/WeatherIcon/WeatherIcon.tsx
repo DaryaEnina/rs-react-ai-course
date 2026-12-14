@@ -1,4 +1,4 @@
-import './WeatherIcon.scss';
+import './Weathericon.scss';
 
 interface WeatherIconProps {
   icon: string;
