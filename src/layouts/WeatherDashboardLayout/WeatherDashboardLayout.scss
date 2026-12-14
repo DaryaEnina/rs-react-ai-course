@@ -1,0 +1,46 @@
+.weather-dashboard {
+  width: min(100% - 32px, 760px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px 0;
+
+  &__header {
+    margin-bottom: 32px;
+    .error-boundary__button {
+      margin-top: 10px;
+      padding: 0.75rem 1.75rem;
+      border: none;
+      border-radius: 0.5rem;
+      background-color: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    color: #172554;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    margin: 10px 0 0;
+    color: #64748b;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .weather-dashboard {
+    padding: 32px 0;
+
+    &__header {
+      margin-bottom: 24px;
+    }
+  }
+}

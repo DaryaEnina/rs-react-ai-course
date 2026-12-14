@@ -1,0 +1,142 @@
+.weather-card {
+  padding: 32px;
+  overflow: hidden;
+  border: 1px solid #e1eaf8;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fff 0%, #edf4ff 100%);
+  box-shadow: 0 12px 32px rgba(37, 78, 140, 0.06);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__city {
+    margin: 0;
+    color: #172554;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  &__label {
+    padding: 7px 12px;
+    border-radius: 999px;
+    background-color: #e0edff;
+    color: #2563a9;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &__data {
+    margin-top: 28px;
+  }
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  &__icon {
+    font-size: clamp(56px, 10vw, 88px);
+    line-height: 1;
+  }
+
+  &__temperature {
+    margin: 0;
+    color: #172554;
+    font-size: clamp(48px, 9vw, 72px);
+    font-weight: 700;
+    line-height: 1;
+
+    span {
+      font-size: 0.55em;
+      vertical-align: top;
+    }
+  }
+
+  &__description {
+    margin: 18px 0 0;
+    color: #64748b;
+    font-size: 18px;
+  }
+
+  &--compact {
+    padding: 20px;
+    border-radius: 18px;
+
+    .weather-card__header {
+      align-items: flex-start;
+    }
+
+    .weather-card__city {
+      font-size: 18px;
+    }
+
+    .weather-card__label {
+      padding: 5px 8px;
+      font-size: 10px;
+    }
+
+    .weather-card__data {
+      margin-top: 18px;
+    }
+
+    .weather-card__main {
+      gap: 14px;
+    }
+
+    .weather-card__icon {
+      font-size: 44px;
+    }
+
+    .weather-card__temperature {
+      font-size: 42px;
+    }
+
+    .weather-card__description {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .weather-card {
+    padding: 24px 20px;
+    border-radius: 20px;
+
+    &__city {
+      font-size: 20px;
+    }
+
+    &__main {
+      gap: 16px;
+    }
+
+    &--compact {
+      padding: 18px;
+
+      .weather-card__city {
+        font-size: 16px;
+      }
+
+      .weather-card__main {
+        gap: 10px;
+      }
+
+      .weather-card__icon {
+        font-size: 36px;
+      }
+
+      .weather-card__temperature {
+        font-size: 36px;
+      }
+    }
+  }
+}
