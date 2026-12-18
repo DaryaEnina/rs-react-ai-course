@@ -21,3 +21,11 @@
 - **Options considered:** варианты роутера и структуры URL не пересматривались — см. запись от 2026-12-17.
 - **Decision & justification:** согласно записи от 2026-12-17.
 - **Concepts explained:** BrowserRouter, Routes и Route, Outlet, вложенные маршруты, path-параметр characterId, тестирование маршрутизации через MemoryRouter.
+
+## 2026-12-18 — Feature 3: List with URL-synced pagination
+
+- **Done:** Реализован список персонажей Rick and Morty с URL-синхронизированной пагинацией. Загрузка списка через `src/api/charactersApi.ts` (fetch с Rick and Morty API). Типы `Character` и `CharactersResponse` в `src/types/character.ts`. Хук `useCharacters` управляет загрузкой, loading и error, хранит список и `totalPages`. Хук `usePagination` читает номер страницы из URL-параметра `page`, изменяет URL при переключении, сохраняет остальные query-параметры, валидирует номер страницы (некорректные значения и страницы за пределами диапазона без автоматического изменения URL). Предыдущие запросы отменяются через `AbortController`. 404 ответа API обрабатываются отдельно от общих ошибок API. Компоненты `CharacterCard`, `CharacterList`, `Pagination`. Страница `CharactersPage` интегрирована с API, списком и пагинацией. Unit-тесты для API, хуков и `CharactersPage`.
+- **Options considered:** варианты не пересматривались — решения по роутеру, структуре URL (`page` в query-параметрах) и тестированию зафиксированы в записи от 2026-12-17.
+- **Decision & justification:** согласно записи от 2026-12-17 — React Router Declarative Mode, `page` всегда в URL, поиск сбрасывает page на 1.
+- **Concepts explained:** URL как источник истины для пагинации, валидация query-параметров, отмена запросов AbortController, разделение логики между хуками и компонентами.
+- **Results:** `pnpm test` — 5 файлов, 29 тестов passed. `pnpm coverage` — Statements 98.75%, Branches 96.77%, Functions 100%, Lines 100%. `pnpm build` — успешно. `pnpm lint` — успешно, без предупреждений после исправления `no-shadow`.
