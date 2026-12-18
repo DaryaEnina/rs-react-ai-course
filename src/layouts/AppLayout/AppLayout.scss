@@ -1,0 +1,35 @@
+.app-header {
+  padding: 20px 40px;
+  background: #1b2430;
+  border-bottom: 1px solid #344152;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #7de2a8;
+  }
+
+  nav {
+    display: flex;
+    gap: 24px;
+
+    a {
+      color: #cbd5e1;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #7de2a8;
+      }
+    }
+  }
+}
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
