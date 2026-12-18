@@ -1,0 +1,24 @@
+import type { CharactersResponse } from '../types/character';
+
+const API_URL = 'https://rickandmortyapi.com/api';
+
+export const isNotFoundError = (error: unknown): boolean => {
+  return error instanceof Error && error.message.endsWith(': 404');
+};
+
+export const fetchCharacters = async (
+  page: number,
+  signal?: AbortSignal,
+): Promise<CharactersResponse> => {
+  const response = await fetch(`${API_URL}/character?page=${page}`, {
+    signal,
+  });
+
+  if (!response.ok) {
+    const error = new Error(`Failed to fetch characters: ${response.status}`);
+    error.name = String(response.status);
+    throw error;
+  }
+
+  return response.json() as Promise<CharactersResponse>;
+};

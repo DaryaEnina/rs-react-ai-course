@@ -1,46 +1,62 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
-describe('App routing', () => {
+const renderApp = (initialEntry: string) =>
+  render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <App />
+    </MemoryRouter>,
+  );
+
+const expectSharedLayout = () => {
+  expect(
+    screen.getByRole('heading', {
+      level: 1,
+      name: /character catalog/iu,
+    }),
+  ).toBeInTheDocument();
+};
+
+describe('App characters route', () => {
   it('renders the characters page with the shared layout', () => {
-    render(
-      <MemoryRouter initialEntries={['/characters']}>
-        <App />
-      </MemoryRouter>,
-    );
+    renderApp('/characters');
+
+    expectSharedLayout();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /character catalog/iu }),
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Character Catalog',
+      }),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { name: 'Characters' })).toBeInTheDocument();
-
-    expect(screen.getByText('Characters list placeholder')).toBeInTheDocument();
-  });
-
-  it('renders the about page with the shared layout', () => {
-    render(
-      <MemoryRouter initialEntries={['/about']}>
-        <App />
-      </MemoryRouter>,
-    );
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: /character catalog/iu }),
-    ).toBeInTheDocument();
-
-    expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
+    expect(screen.getByText('Loading characters...')).toBeInTheDocument();
   });
 
   it('renders character details inside the characters layout', () => {
-    render(
-      <MemoryRouter initialEntries={['/characters/42']}>
-        <App />
-      </MemoryRouter>,
-    );
+    renderApp('/characters/42');
 
-    expect(screen.getByText('Characters list placeholder')).toBeInTheDocument();
+    expectSharedLayout();
+
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Character Catalog',
+      }),
+    ).toBeInTheDocument();
+
     expect(screen.getByText('Character details')).toBeInTheDocument();
+    expect(screen.getByText('Loading characters...')).toBeInTheDocument();
+  });
+});
+
+describe('App about route', () => {
+  it('renders the about page with the shared layout', () => {
+    renderApp('/about');
+
+    expectSharedLayout();
+    expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
   });
 });

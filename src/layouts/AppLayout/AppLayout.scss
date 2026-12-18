@@ -1,7 +1,8 @@
 .app-header {
-  padding: 20px 40px;
-  background: #1b2430;
-  border-bottom: 1px solid #344152;
+  min-height: 72px;
+  padding: 16px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #e1e6ef;
 
   display: flex;
   align-items: center;
@@ -9,27 +10,60 @@
 
   h1 {
     margin: 0;
-    font-size: 24px;
-    color: #7de2a8;
+    color: #25334a;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
   }
 
-  nav {
+  .app-nav {
     display: flex;
-    gap: 24px;
+    align-items: center;
+    gap: 28px;
 
     a {
-      color: #cbd5e1;
-      transition: color 0.2s;
+      color: #65738a;
+      font-size: 16px;
+      font-weight: 400;
+      transition:
+        color 0.2s ease,
+        font-weight 0.2s ease;
 
       &:hover {
-        color: #7de2a8;
+        color: #4268b2;
+      }
+
+      &.active {
+        color: #4268b2;
+        font-weight: 600;
       }
     }
   }
 }
 
 .app-main {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 24px;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    h1 {
+      font-size: 22px;
+    }
+
+    .app-nav {
+      gap: 18px;
+    }
+  }
+
+  .app-main {
+    padding: 24px 16px;
+  }
 }

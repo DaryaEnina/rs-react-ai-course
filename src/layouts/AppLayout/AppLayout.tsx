@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import './AppLayout.scss';
 
 const AppLayout = () => {
@@ -7,9 +7,9 @@ const AppLayout = () => {
       <header className="app-header">
         <h1>Character Catalog</h1>
 
-        <nav>
-          <Link to="/characters">Characters</Link>
-          <Link to="/about">About</Link>
+        <nav className="app-nav">
+          <NavLink to="/characters">Characters</NavLink>
+          <NavLink to="/about">About</NavLink>
         </nav>
       </header>
 

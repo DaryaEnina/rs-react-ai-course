@@ -1,0 +1,34 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 24px;
+
+  span {
+    color: #65738a;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  button {
+    padding: 9px 16px;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    background: #fff;
+    color: #4268b2;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #e9eef8;
+    }
+
+    &:disabled {
+      color: #aab4c3;
+      cursor: not-allowed;
+    }
+  }
+}

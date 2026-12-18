@@ -1,0 +1,48 @@
+.character-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e1e6ef;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(37 51 74 / 5%);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgb(37 51 74 / 10%);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+
+.character-card-content {
+  padding: 14px;
+
+  h3 {
+    margin: 0 0 6px;
+    color: #25334a;
+    font-size: 17px;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #65738a;
+    font-size: 14px;
+  }
+}
+
+.character-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e9eef8;
+  color: #4268b2;
+  font-size: 12px;
+  font-weight: 600;
+}
