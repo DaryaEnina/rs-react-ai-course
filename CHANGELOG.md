@@ -7,3 +7,17 @@
 - **Decision & justification:** React Router в Declarative Mode — знакомый декларативный API без лишней сложности Data Mode. `page` и `search` в query-параметрах как состояние каталога, `characterId` как path-параметр по требованию detail-роута. `page` всегда в URL (в т.ч. страница 1), смена поиска сбрасывает page на 1. Детали через `Outlet` рядом со списком, вертикально на мобильных. `useEffect` + `fetch`, API-логика вынесена из компонентов. AppLayout + CharactersLayout + AboutPage + NotFoundPage. Vitest + RTL с моками сети, покрытие ≥ 80%. Playwright в `e2e/`, 4 сценария, inline selectors, против сборки.
 - **Concepts explained:** Decision gate (код не пишется без логированного выбора + обоснования), чтение документации перед принятием решения, нейтральный подбор вариантов.
 - **Todo:** Установить react-router-dom; реализовать Features 1–9; ветка routing_{account}, PR в routing, деплой, SPA fallback.
+
+## 2026-12-18 — Feature 1: Project setup
+
+- **Done:** Настроено окружение на базе Vite + React + TypeScript. Подключены и настроены Oxlint и Oxfmt. Настроен Husky. Проверены lint, format, test и build.
+- **Options considered:** архитектурные варианты не пересматривались — стек и инструменты взяты из плана Task 2; обоснования роутера, структуры URL и тестирования зафиксированы в записи от 2026-12-17.
+- **Decision & justification:** согласно записи от 2026-12-17.
+- **Concepts explained:** настройка Vite-проекта (React + TypeScript), конфигурация Oxlint и Oxfmt, Husky pre-commit, проверка линта, форматирования, тестов и сборки.
+
+## 2026-12-18 — Feature 2: Router & nested layout
+
+- **Done:** Подключён React Router в SPA-режиме через BrowserRouter. Настроена маршрутизация с помощью Routes и Route. Создан AppLayout с общим header, навигацией и Outlet. Создан CharactersLayout с отдельными областями списка и деталей и вложенным Outlet. Настроены маршруты Characters, About и вложенный маршрут с параметром characterId. Добавлена базовая страница AboutPage. Добавлены тесты маршрутизации с использованием MemoryRouter и проверкой разных URL.
+- **Options considered:** варианты роутера и структуры URL не пересматривались — см. запись от 2026-12-17.
+- **Decision & justification:** согласно записи от 2026-12-17.
+- **Concepts explained:** BrowserRouter, Routes и Route, Outlet, вложенные маршруты, path-параметр characterId, тестирование маршрутизации через MemoryRouter.
