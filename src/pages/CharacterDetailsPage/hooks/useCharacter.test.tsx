@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCharacter } from '../../../api/charactersApi';
 import type { Character } from '../../../types/character';
@@ -88,5 +88,59 @@ describe('useCharacter request cancellation', () => {
     });
 
     expect(fetchCharacter).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('useCharacter cancelled successful request', () => {
+  it('should ignore successful response from an aborted request', async () => {
+    let resolveRequest!: (value: Character) => void;
+
+    vi.mocked(fetchCharacter)
+      .mockImplementationOnce(
+        () =>
+          new Promise<Character>((resolve) => {
+            resolveRequest = resolve;
+          }),
+      )
+      .mockReturnValue(new Promise(() => {}));
+
+    const { result, rerender } = renderHook(({ id }) => useCharacter(id), {
+      initialProps: { id: 1 },
+    });
+
+    rerender({ id: 2 });
+
+    await act(() => resolveRequest(mockCharacter));
+
+    expect(result.current.character).toBeNull();
+    expect(result.current.error).toBeNull();
+    expect(result.current.isLoading).toBe(true);
+  });
+});
+
+describe('useCharacter cancelled failed request', () => {
+  it('should ignore error from an aborted request', async () => {
+    let rejectRequest!: (error: Error) => void;
+
+    vi.mocked(fetchCharacter)
+      .mockImplementationOnce(
+        () =>
+          new Promise<Character>((_, reject) => {
+            rejectRequest = reject;
+          }),
+      )
+      .mockReturnValue(new Promise(() => {}));
+
+    const { result, rerender } = renderHook(({ id }) => useCharacter(id), {
+      initialProps: { id: 1 },
+    });
+
+    rerender({ id: 2 });
+
+    await act(() => rejectRequest(new Error('Network error')));
+
+    expect(result.current.character).toBeNull();
+    expect(result.current.error).toBeNull();
+    expect(result.current.isLoading).toBe(true);
   });
 });

@@ -8,9 +8,16 @@ export const isNotFoundError = (error: unknown): boolean => {
 
 export const fetchCharacters = async (
   page: number,
+  searchQuery = '',
   signal?: AbortSignal,
 ): Promise<CharactersResponse> => {
-  const response = await fetch(`${API_URL}/character?page=${page}`, {
+  const params = new URLSearchParams({ page: String(page) });
+
+  if (searchQuery.trim()) {
+    params.set('name', searchQuery.trim());
+  }
+
+  const response = await fetch(`${API_URL}/character?${params.toString()}`, {
     signal,
   });
 

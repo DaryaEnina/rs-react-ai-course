@@ -1,72 +1,87 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { PropsWithChildren } from 'react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { usePagination } from './usePagination';
 
-const TestComponent = () => {
-  const { currentPage, isPageValid, handlePageChange } = usePagination();
+const createWrapper = (initialEntry: string) => {
+  const Wrapper = ({ children }: PropsWithChildren) => (
+    <MemoryRouter initialEntries={[initialEntry]}>{children}</MemoryRouter>
+  );
+
+  return Wrapper;
+};
+
+const usePaginationWithLocation = () => {
+  const pagination = usePagination();
   const location = useLocation();
 
-  return (
-    <>
-      <output data-testid="current-page">{currentPage}</output>
-      <output data-testid="is-page-valid">{String(isPageValid)}</output>
-      <output data-testid="current-search">{location.search}</output>
-
-      <button type="button" onClick={() => handlePageChange(3)}>
-        Go to page 3
-      </button>
-    </>
-  );
+  return { ...pagination, search: location.search };
 };
 
-const renderWithRouter = (initialEntry: string) =>
-  render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <TestComponent />
-    </MemoryRouter>,
-  );
+describe('usePagination initial page', () => {
+  it('should add page=1 when page parameter is missing', async () => {
+    const { result } = renderHook(usePaginationWithLocation, {
+      wrapper: createWrapper('/characters'),
+    });
 
-const expectInvalidPage = (page: string) => {
-  expect(screen.getByTestId('current-page')).toHaveTextContent('1');
-  expect(screen.getByTestId('is-page-valid')).toHaveTextContent('false');
-  expect(screen.getByTestId('current-search')).toHaveTextContent(`?page=${page}`);
-};
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.isPageValid).toBe(true);
 
-describe('usePagination', () => {
-  it('uses page 1 when page parameter is missing', () => {
-    renderWithRouter('/characters');
-
-    expect(screen.getByTestId('current-page')).toHaveTextContent('1');
-    expect(screen.getByTestId('is-page-valid')).toHaveTextContent('true');
-    expect(screen.getByTestId('current-search')).toBeEmptyDOMElement();
+    await waitFor(() => {
+      expect(result.current.search).toBe('?page=1');
+    });
   });
 
-  it('reads the current page from URL without changing it', () => {
-    renderWithRouter('/characters?page=2');
+  it('should preserve search when adding the default page', async () => {
+    const { result } = renderHook(usePaginationWithLocation, {
+      wrapper: createWrapper('/characters?search=rick'),
+    });
 
-    expect(screen.getByTestId('current-page')).toHaveTextContent('2');
-    expect(screen.getByTestId('is-page-valid')).toHaveTextContent('true');
-    expect(screen.getByTestId('current-search')).toHaveTextContent('?page=2');
+    await waitFor(() => {
+      expect(result.current.search).toBe('?search=rick&page=1');
+    });
+  });
+});
+
+describe('usePagination page validation', () => {
+  it('should read the current page from URL', () => {
+    const { result } = renderHook(usePaginationWithLocation, {
+      wrapper: createWrapper('/characters?page=3'),
+    });
+
+    expect(result.current.currentPage).toBe(3);
+    expect(result.current.isPageValid).toBe(true);
+    expect(result.current.search).toBe('?page=3');
   });
 
   it.each(['abc', '0', '-2', '2.5'])(
-    'marks page parameter "%s" as invalid without changing URL',
+    'should mark page "%s" as invalid without changing URL',
     (page) => {
-      renderWithRouter(`/characters?page=${page}`);
+      const { result } = renderHook(usePaginationWithLocation, {
+        wrapper: createWrapper(`/characters?page=${page}`),
+      });
 
-      expectInvalidPage(page);
+      expect(result.current.currentPage).toBe(1);
+      expect(result.current.isPageValid).toBe(false);
+      expect(result.current.search).toBe(`?page=${page}`);
     },
   );
+});
 
-  it('updates URL and preserves other query parameters', async () => {
-    renderWithRouter('/characters?page=2&search=rick');
+describe('usePagination page change', () => {
+  it('should update page and preserve other query parameters', async () => {
+    const { result } = renderHook(usePaginationWithLocation, {
+      wrapper: createWrapper('/characters?page=1&search=rick'),
+    });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Go to page 3' }));
+    act(() => {
+      result.current.handlePageChange(2);
+    });
 
     await waitFor(() => {
-      expect(screen.getByTestId('current-page')).toHaveTextContent('3');
-      expect(screen.getByTestId('current-search')).toHaveTextContent('?page=3&search=rick');
+      expect(result.current.currentPage).toBe(2);
+      expect(result.current.search).toBe('?page=2&search=rick');
     });
   });
 });

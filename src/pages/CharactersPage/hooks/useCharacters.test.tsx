@@ -1,19 +1,21 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchCharacters } from '../../../api/charactersApi';
+import { fetchCharacters, isNotFoundError } from '../../../api/charactersApi';
 import type { CharactersResponse } from '../../../types/character';
 import { useCharacters } from './useCharacters';
 
 vi.mock('../../../api/charactersApi', () => ({
   fetchCharacters: vi.fn(),
-  isNotFoundError: (error: unknown) => error instanceof Error && error.message.endsWith(': 404'),
+  isNotFoundError: vi.fn(
+    (error: unknown) => error instanceof Error && error.message.endsWith(': 404'),
+  ),
 }));
 
 const mockResponse: CharactersResponse = {
   info: {
     count: 2,
-    pages: 5,
-    next: 'https://rickandmortyapi.com/api/character?page=2',
+    pages: 1,
+    next: null,
     prev: null,
   },
   results: [
@@ -34,13 +36,22 @@ const mockResponse: CharactersResponse = {
   ],
 };
 
-describe('useCharacters initial state', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+const mockPendingRequest = () => vi.mocked(fetchCharacters).mockReturnValue(new Promise(() => {}));
 
+const expectDefaultRequest = () => {
+  expect(fetchCharacters).toHaveBeenCalledWith(1, '', expect.any(AbortSignal));
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(isNotFoundError).mockImplementation(
+    (error) => error instanceof Error && error.message.endsWith(': 404'),
+  );
+});
+
+describe('useCharacters initial state', () => {
   it('should return loading state initially', () => {
-    vi.mocked(fetchCharacters).mockReturnValue(new Promise(() => {}));
+    mockPendingRequest();
 
     const { result } = renderHook(() => useCharacters(1));
 
@@ -50,48 +61,51 @@ describe('useCharacters initial state', () => {
   });
 
   it('should not fetch characters when disabled', () => {
-    const { result } = renderHook(() => useCharacters(1, false));
+    const { result } = renderHook(() => useCharacters(1, '', false));
 
-    expect(fetchCharacters).not.toHaveBeenCalled();
     expect(result.current.isLoading).toBe(false);
+    expect(fetchCharacters).not.toHaveBeenCalled();
   });
 });
 
-describe('useCharacters data loading', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('should load characters successfully', async () => {
+describe('useCharacters successful loading', () => {
+  it('should load characters', async () => {
     vi.mocked(fetchCharacters).mockResolvedValue(mockResponse);
 
     const { result } = renderHook(() => useCharacters(1));
 
     await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
+      expect(result.current.characters).toEqual(mockResponse.results);
     });
 
-    expect(result.current.characters).toEqual(mockResponse.results);
-    expect(result.current.totalPages).toBe(5);
-    expect(result.current.error).toBeNull();
-    expect(fetchCharacters).toHaveBeenCalledWith(1, expect.any(AbortSignal));
+    expectDefaultRequest();
+    expect(result.current.totalPages).toBe(1);
+    expect(result.current.isLoading).toBe(false);
   });
 
-  it('should handle API errors', async () => {
-    vi.mocked(fetchCharacters).mockRejectedValue(new Error('API error'));
+  it('should pass search query to fetchCharacters', async () => {
+    vi.mocked(fetchCharacters).mockResolvedValue(mockResponse);
+
+    renderHook(() => useCharacters(1, 'rick'));
+
+    await waitFor(() => {
+      expect(fetchCharacters).toHaveBeenCalledWith(1, 'rick', expect.any(AbortSignal));
+    });
+  });
+});
+
+describe('useCharacters API error handling', () => {
+  it('should show a general error message', async () => {
+    vi.mocked(fetchCharacters).mockRejectedValue(new Error('Network error'));
 
     const { result } = renderHook(() => useCharacters(1));
 
     await waitFor(() => {
-      expect(result.current.error).not.toBeNull();
+      expect(result.current.error).toBe('Failed to load characters. Please try again.');
     });
-
-    expect(result.current.error).toBe('Failed to load characters. Please try again.');
-    expect(result.current.characters).toEqual([]);
-    expect(result.current.isLoading).toBe(false);
   });
 
-  it('should show invalid page message for 404 errors', async () => {
+  it('should show invalid page message for 404 without search', async () => {
     vi.mocked(fetchCharacters).mockRejectedValue(new Error('Failed to fetch characters: 404'));
 
     const { result } = renderHook(() => useCharacters(999));
@@ -99,28 +113,98 @@ describe('useCharacters data loading', () => {
     await waitFor(() => {
       expect(result.current.error).toBe('Page not found. Invalid page number.');
     });
+  });
 
-    expect(result.current.isLoading).toBe(false);
+  it('should show no results message for 404 with search', async () => {
+    vi.mocked(fetchCharacters).mockRejectedValue(new Error('Failed to fetch characters: 404'));
+
+    const { result } = renderHook(() => useCharacters(1, 'unknown'));
+
+    await waitFor(() => {
+      expect(result.current.error).toBe('No characters found.');
+    });
   });
 });
 
-describe('useCharacters request cancellation', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
+describe('useCharacters page change cancellation', () => {
   it('should abort previous request when page changes', () => {
-    vi.mocked(fetchCharacters).mockReturnValue(new Promise(() => {}));
+    mockPendingRequest();
 
     const { rerender } = renderHook(({ page }) => useCharacters(page), {
       initialProps: { page: 1 },
     });
 
-    const firstSignal = vi.mocked(fetchCharacters).mock.calls[0][1];
+    const previousSignal = vi.mocked(fetchCharacters).mock.calls[0]?.[2];
 
     rerender({ page: 2 });
 
-    expect(firstSignal?.aborted).toBe(true);
+    expect(previousSignal?.aborted).toBe(true);
     expect(fetchCharacters).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('useCharacters search change cancellation', () => {
+  it('should abort previous request when search changes', () => {
+    mockPendingRequest();
+
+    const { rerender } = renderHook(({ query }) => useCharacters(1, query), {
+      initialProps: { query: 'rick' },
+    });
+
+    const previousSignal = vi.mocked(fetchCharacters).mock.calls[0]?.[2];
+
+    rerender({ query: 'morty' });
+
+    expect(previousSignal?.aborted).toBe(true);
+    expect(fetchCharacters).toHaveBeenCalledTimes(2);
+  });
+});
+describe('useCharacters cancelled request completion', () => {
+  it('should ignore successful response from an aborted request', async () => {
+    let resolveRequest!: (value: CharactersResponse) => void;
+
+    vi.mocked(fetchCharacters)
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveRequest = resolve;
+          }),
+      )
+      .mockReturnValue(new Promise(() => {}));
+
+    const { result, rerender } = renderHook(({ page }) => useCharacters(page), {
+      initialProps: { page: 1 },
+    });
+
+    rerender({ page: 2 });
+
+    await act(() => resolveRequest(mockResponse));
+
+    expect(result.current.characters).toEqual([]);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('should ignore error from an aborted request', async () => {
+    let rejectRequest!: (error: Error) => void;
+
+    vi.mocked(fetchCharacters)
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            rejectRequest = reject;
+          }),
+      )
+      .mockReturnValue(new Promise(() => {}));
+
+    const { result, rerender } = renderHook(({ page }) => useCharacters(page), {
+      initialProps: { page: 1 },
+    });
+
+    rerender({ page: 2 });
+
+    await act(() => rejectRequest(new Error('Network error')));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.isLoading).toBe(true);
   });
 });

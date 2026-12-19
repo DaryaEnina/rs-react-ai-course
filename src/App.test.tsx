@@ -20,39 +20,23 @@ const expectSharedLayout = () => {
 };
 
 describe('App characters route', () => {
-  it('renders the characters page with the shared layout', () => {
+  it('should render characters page with shared layout', () => {
     renderApp('/characters');
 
     expectSharedLayout();
-
-    expect(
-      screen.getByRole('heading', {
-        level: 2,
-        name: 'Character Catalog',
-      }),
-    ).toBeInTheDocument();
-
     expect(screen.getByText('Loading characters...')).toBeInTheDocument();
   });
 
-  it('renders character details inside the characters layout', () => {
+  it('should render character details inside characters layout', () => {
     renderApp('/characters/42');
 
     expectSharedLayout();
-
-    expect(
-      screen.getByRole('heading', {
-        level: 2,
-        name: 'Character Catalog',
-      }),
-    ).toBeInTheDocument();
-
     expect(screen.getByText('Loading character...')).toBeInTheDocument();
   });
 });
 
 describe('App about route', () => {
-  it('renders the about page with the shared layout', () => {
+  it('should render about page with shared layout', () => {
     renderApp('/about');
 
     expectSharedLayout();

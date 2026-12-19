@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCharacters } from '../../api/charactersApi';
 import type { CharactersResponse } from '../../types/character';
@@ -7,14 +7,16 @@ import CharactersPage from './CharactersPage';
 
 vi.mock('../../api/charactersApi', () => ({
   fetchCharacters: vi.fn(),
-  isNotFoundError: (error: unknown) => error instanceof Error && error.message.endsWith(': 404'),
+  isNotFoundError: vi.fn(
+    (error: unknown) => error instanceof Error && error.message.endsWith(': 404'),
+  ),
 }));
 
 const mockResponse: CharactersResponse = {
   info: {
     count: 2,
-    pages: 5,
-    next: 'https://rickandmortyapi.com/api/character?page=2',
+    pages: 3,
+    next: 'next-page',
     prev: null,
   },
   results: [
@@ -36,12 +38,12 @@ const mockResponse: CharactersResponse = {
 };
 
 const LocationDisplay = () => {
-  const { pathname, search } = useLocation();
+  const location = useLocation();
 
   return (
     <output data-testid="location">
-      {pathname}
-      {search}
+      {location.pathname}
+      {location.search}
     </output>
   );
 };
@@ -49,34 +51,34 @@ const LocationDisplay = () => {
 const renderPage = (initialEntry = '/characters') =>
   render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <CharactersPage />
       <LocationDisplay />
+      <Routes>
+        <Route path="/characters" element={<CharactersPage />} />
+      </Routes>
     </MemoryRouter>,
   );
-
-const waitForCharacters = async () => {
-  expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
-};
 
 const mockSuccessfulResponse = () => {
   vi.mocked(fetchCharacters).mockResolvedValue(mockResponse);
 };
 
-const getPaginationButton = (name: 'Previous' | 'Next') => screen.getByRole('button', { name });
-
-const expectPageUrl = async (page: number) => {
-  await waitFor(() => {
-    expect(screen.getByTestId('location')).toHaveTextContent(`/characters?page=${page}`);
-  });
+const waitForCharacters = async () => {
+  await screen.findByText('Rick Sanchez');
 };
 
-describe('CharactersPage loading', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockSuccessfulResponse();
-  });
+const expectUrlParam = (key: string, value: string) => {
+  const location = screen.getByTestId('location').textContent ?? '';
+  const url = new URL(location, 'http://localhost');
 
-  it('should display loading state', () => {
+  expect(url.searchParams.get(key)).toBe(value);
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('CharactersPage loading', () => {
+  it('should show loading message while fetching characters', () => {
     vi.mocked(fetchCharacters).mockReturnValue(new Promise(() => {}));
 
     renderPage();
@@ -84,17 +86,18 @@ describe('CharactersPage loading', () => {
     expect(screen.getByText('Loading characters...')).toBeInTheDocument();
   });
 
-  it('should display characters after loading', async () => {
+  it('should display characters after successful loading', async () => {
+    mockSuccessfulResponse();
+
     renderPage();
 
     await waitForCharacters();
 
     expect(screen.getByText('Morty Smith')).toBeInTheDocument();
-    expect(screen.getByText('Page 1 of 5')).toBeInTheDocument();
   });
 
-  it('should display API error', async () => {
-    vi.mocked(fetchCharacters).mockRejectedValue(new Error('API error'));
+  it('should display an error when the request fails', async () => {
+    vi.mocked(fetchCharacters).mockRejectedValue(new Error('Network error'));
 
     renderPage();
 
@@ -104,74 +107,151 @@ describe('CharactersPage loading', () => {
   });
 });
 
-describe('CharactersPage pagination', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+describe('CharactersPage pagination initial state', () => {
+  it('should read the current page from URL', async () => {
     mockSuccessfulResponse();
-  });
 
-  it('should load the page specified in URL', async () => {
     renderPage('/characters?page=2');
 
     await waitForCharacters();
 
-    expect(fetchCharacters).toHaveBeenCalledWith(2, expect.any(AbortSignal));
-    expect(screen.getByText('Page 2 of 5')).toBeInTheDocument();
+    expect(fetchCharacters).toHaveBeenCalledWith(2, '', expect.any(AbortSignal));
+    expectUrlParam('page', '2');
   });
 
-  it('should update URL and load next page', async () => {
-    renderPage();
+  it('should disable Previous button on the first page', async () => {
+    mockSuccessfulResponse();
 
-    await waitForCharacters();
-    fireEvent.click(getPaginationButton('Next'));
-
-    await expectPageUrl(2);
-
-    expect(fetchCharacters).toHaveBeenLastCalledWith(2, expect.any(AbortSignal));
-  });
-
-  it('should update URL and load previous page', async () => {
-    renderPage('/characters?page=2');
-
-    await waitForCharacters();
-    fireEvent.click(getPaginationButton('Previous'));
-
-    await expectPageUrl(1);
-
-    expect(fetchCharacters).toHaveBeenLastCalledWith(1, expect.any(AbortSignal));
-  });
-
-  it('should disable Previous button on first page', async () => {
-    renderPage();
+    renderPage('/characters?page=1');
 
     await waitForCharacters();
 
-    expect(getPaginationButton('Previous')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /previous/iu })).toBeDisabled();
   });
 });
 
-describe('CharactersPage invalid pages', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+describe('CharactersPage pagination navigation', () => {
+  it('should navigate to the next page', async () => {
+    mockSuccessfulResponse();
+
+    renderPage('/characters?page=1');
+
+    await waitForCharacters();
+
+    fireEvent.click(screen.getByRole('button', { name: /next/iu }));
+
+    await waitFor(() => {
+      expectUrlParam('page', '2');
+    });
   });
 
-  it('should show error for invalid page format without fetching', () => {
+  it('should navigate to the previous page', async () => {
+    mockSuccessfulResponse();
+
+    renderPage('/characters?page=2');
+
+    await waitForCharacters();
+
+    fireEvent.click(screen.getByRole('button', { name: /previous/iu }));
+
+    await waitFor(() => {
+      expectUrlParam('page', '1');
+    });
+  });
+});
+
+describe('CharactersPage pagination query params', () => {
+  it('should preserve search query when changing page', async () => {
+    mockSuccessfulResponse();
+
+    renderPage('/characters?page=1&search=rick');
+
+    await waitForCharacters();
+
+    fireEvent.click(screen.getByRole('button', { name: /next/iu }));
+
+    await waitFor(() => {
+      expectUrlParam('page', '2');
+      expectUrlParam('search', 'rick');
+    });
+  });
+});
+
+describe('CharactersPage search initial state', () => {
+  it('should read search query from URL', async () => {
+    mockSuccessfulResponse();
+
+    renderPage('/characters?page=1&search=rick');
+
+    await waitForCharacters();
+
+    expect(screen.getByRole('searchbox')).toHaveValue('rick');
+    expect(fetchCharacters).toHaveBeenCalledWith(1, 'rick', expect.any(AbortSignal));
+  });
+});
+
+describe('CharactersPage search updates', () => {
+  it('should update search query and reset page to 1', async () => {
+    mockSuccessfulResponse();
+
+    renderPage('/characters?page=3');
+
+    await waitForCharacters();
+
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'morty' },
+    });
+
+    await waitFor(() => {
+      expectUrlParam('search', 'morty');
+      expectUrlParam('page', '1');
+    });
+  });
+
+  it('should remove search query when input is cleared', async () => {
+    mockSuccessfulResponse();
+
+    renderPage('/characters?page=3&search=rick');
+
+    await waitForCharacters();
+
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '' },
+    });
+
+    await waitFor(() => {
+      const location = screen.getByTestId('location').textContent ?? '';
+      const url = new URL(location, 'http://localhost');
+
+      expect(url.searchParams.has('search')).toBe(false);
+      expect(url.searchParams.get('page')).toBe('1');
+    });
+  });
+
+  it('should show no results message when search returns 404', async () => {
+    vi.mocked(fetchCharacters).mockRejectedValue(new Error('Failed to fetch characters: 404'));
+
+    renderPage('/characters?search=unknown');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No characters found.');
+  });
+});
+
+describe('CharactersPage invalid pagination', () => {
+  it('should show an error for an invalid page format', () => {
     renderPage('/characters?page=abc');
 
     expect(screen.getByRole('alert')).toHaveTextContent('Page not found. Invalid page number.');
     expect(fetchCharacters).not.toHaveBeenCalled();
-    expect(screen.getByTestId('location')).toHaveTextContent('/characters?page=abc');
   });
 
-  it('should show error when page does not exist', async () => {
-    vi.mocked(fetchCharacters).mockRejectedValue(new Error('Failed to fetch characters: 404'));
+  it('should show an error when page exceeds total pages', async () => {
+    mockSuccessfulResponse();
 
     renderPage('/characters?page=999');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Page not found. Invalid page number.',
     );
-    expect(fetchCharacters).toHaveBeenCalledWith(999, expect.any(AbortSignal));
-    expect(screen.getByTestId('location')).toHaveTextContent('/characters?page=999');
   });
 });

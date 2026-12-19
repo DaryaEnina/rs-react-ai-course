@@ -10,10 +10,7 @@ const CharacterCard = ({ character }: CharacterCardProps) => {
   const [searchParams] = useSearchParams();
 
   const detailParams = new URLSearchParams(searchParams);
-
-  if (!detailParams.has('page')) {
-    detailParams.set('page', '1');
-  }
+  detailParams.set('page', detailParams.get('page') ?? '1');
 
   return (
     <Link to={`/characters/${character.id}?${detailParams.toString()}`} className="character-card">
