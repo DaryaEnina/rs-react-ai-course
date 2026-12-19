@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchCharacters, isNotFoundError } from './charactersApi';
-import type { CharactersResponse } from '../types/character';
+import { fetchCharacter, fetchCharacters, isNotFoundError } from './charactersApi';
+import type { Character, CharactersResponse } from '../types/character';
+
+const mockCharacter: Character = {
+  id: 1,
+  name: 'Rick Sanchez',
+  status: 'Alive',
+  species: 'Human',
+  image: 'rick.jpg',
+};
 
 const mockResponse: CharactersResponse = {
   info: {
@@ -9,15 +17,7 @@ const mockResponse: CharactersResponse = {
     next: null,
     prev: null,
   },
-  results: [
-    {
-      id: 1,
-      name: 'Rick Sanchez',
-      status: 'Alive',
-      species: 'Human',
-      image: 'rick.jpg',
-    },
-  ],
+  results: [mockCharacter],
 };
 
 afterEach(() => {
@@ -76,5 +76,52 @@ describe('fetchCharacters errors', () => {
     expect(isNotFoundError(error)).toBe(true);
     expect(isNotFoundError(new Error('API error'))).toBe(false);
     expect(isNotFoundError('404')).toBe(false);
+  });
+});
+
+describe('fetchCharacter success', () => {
+  it('should fetch character and return response data', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue(mockCharacter),
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await fetchCharacter(1);
+
+    expect(fetchMock).toHaveBeenCalledWith('https://rickandmortyapi.com/api/character/1', {
+      signal: undefined,
+    });
+    expect(result).toEqual(mockCharacter);
+  });
+
+  it('should pass AbortSignal to fetch', async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue(mockCharacter),
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchCharacter(1, controller.signal);
+
+    expect(fetchMock).toHaveBeenCalledWith('https://rickandmortyapi.com/api/character/1', {
+      signal: controller.signal,
+    });
+  });
+});
+
+describe('fetchCharacter errors', () => {
+  it('should throw an error when response is not ok', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchCharacter(999)).rejects.toThrow('Failed to fetch character: 404');
   });
 });

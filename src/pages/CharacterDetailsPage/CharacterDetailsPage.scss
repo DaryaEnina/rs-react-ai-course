@@ -1,0 +1,35 @@
+.character-details-page {
+  position: relative;
+}
+
+.character-details-close {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #4268b2;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.character-details-content {
+  img {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+  }
+
+  h3 {
+    margin: 0 0 12px;
+    color: #25334a;
+    font-size: 22px;
+  }
+
+  p {
+    color: #65738a;
+  }
+}

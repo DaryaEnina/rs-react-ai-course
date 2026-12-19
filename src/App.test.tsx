@@ -47,8 +47,7 @@ describe('App characters route', () => {
       }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Character details')).toBeInTheDocument();
-    expect(screen.getByText('Loading characters...')).toBeInTheDocument();
+    expect(screen.getByText('Loading character...')).toBeInTheDocument();
   });
 });
 

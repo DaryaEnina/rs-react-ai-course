@@ -5,15 +5,13 @@ import './CharactersLayout.scss';
 const CharactersLayout = () => {
   return (
     <section>
-      <h2>Character Catalog</h2>
-
       <div className="characters-layout">
-        <div className="characters-list">
-          <CharactersPage />
-        </div>
-
         <div className="character-details">
           <Outlet />
+        </div>
+
+        <div className="characters-list">
+          <CharactersPage />
         </div>
       </div>
     </section>

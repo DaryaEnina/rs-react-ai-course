@@ -1,4 +1,4 @@
-import type { CharactersResponse } from '../types/character';
+import type { Character, CharactersResponse } from '../types/character';
 
 const API_URL = 'https://rickandmortyapi.com/api';
 
@@ -21,4 +21,16 @@ export const fetchCharacters = async (
   }
 
   return response.json() as Promise<CharactersResponse>;
+};
+
+export const fetchCharacter = async (id: number, signal?: AbortSignal): Promise<Character> => {
+  const response = await fetch(`${API_URL}/character/${id}`, {
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch character: ${response.status}`);
+  }
+
+  return response.json() as Promise<Character>;
 };
