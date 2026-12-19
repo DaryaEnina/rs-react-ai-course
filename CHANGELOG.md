@@ -29,3 +29,11 @@
 - **Decision & justification:** согласно записи от 2026-12-17 — React Router Declarative Mode, `page` всегда в URL, поиск сбрасывает page на 1.
 - **Concepts explained:** URL как источник истины для пагинации, валидация query-параметров, отмена запросов AbortController, разделение логики между хуками и компонентами.
 - **Results:** `pnpm test` — 5 файлов, 29 тестов passed. `pnpm coverage` — Statements 98.75%, Branches 96.77%, Functions 100%, Lines 100%. `pnpm build` — успешно. `pnpm lint` — успешно, без предупреждений после исправления `no-shadow`.
+
+## 2026-12-18 — Feature 4: Master-detail via Outlet
+
+- **Done:** Реализовано отображение деталей персонажа рядом со списком через вложенный маршрут и `Outlet` (`App.tsx`, `CharactersLayout`). Маршрут `:characterId` рендерит `CharacterDetailsPage` внутри `CharactersLayout`. Детали загружаются по ID через хук `useCharacter` и `fetchCharacter` из `src/api/charactersApi.ts`. Предыдущий запрос отменяется через `AbortController` при смене ID. 404 ответа API (персонаж не найден) обрабатывается отдельно от общих ошибок API через `isNotFoundError`. Закрытие деталей через ссылку "Close" возвращает на `/characters` с сохранением всех query-параметров (в т.ч. `page`). Компонент и хук покрыты unit-тестами (`CharacterDetailsPage.test.tsx`, `useCharacter.test.tsx`).
+- **Options considered:** варианты не пересматривались — решения по роутеру, структуре URL (`characterId` как path-параметр) и тестированию зафиксированы в записи от 2026-12-17.
+- **Decision & justification:** согласно записи от 2026-12-17 — React Router Declarative Mode, детали через `Outlet` рядом со списком, `characterId` как path-параметр.
+- **Concepts explained:** вложенные маршруты и `Outlet`, path-параметры, сохранение query-параметров при навигации, отмена запросов AbortController, разделение 404 и общих ошибок API.
+- **Results:** `pnpm test` — все тесты passed. `pnpm coverage` — 98.41%. `pnpm build` — успешно. `pnpm lint` — успешно. `pnpm format` — успешно.
