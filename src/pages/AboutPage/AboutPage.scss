@@ -1,0 +1,47 @@
+.about-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+
+  &__author,
+  &__course {
+    padding: 24px;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: #1e293b;
+  }
+
+  p {
+    margin: 0 0 16px;
+    color: #64748b;
+  }
+
+  a {
+    color: #2563eb;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+  }
+}
