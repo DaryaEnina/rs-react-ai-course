@@ -1,0 +1,69 @@
+.app-header {
+  min-height: 72px;
+  padding: 16px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #e1e6ef;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    color: #25334a;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .app-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+
+    a {
+      color: #65738a;
+      font-size: 16px;
+      font-weight: 400;
+      transition:
+        color 0.2s ease,
+        font-weight 0.2s ease;
+
+      &:hover {
+        color: #4268b2;
+      }
+
+      &.active {
+        color: #4268b2;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.app-main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    h1 {
+      font-size: 22px;
+    }
+
+    .app-nav {
+      gap: 18px;
+    }
+  }
+
+  .app-main {
+    padding: 0px 16px;
+  }
+}
