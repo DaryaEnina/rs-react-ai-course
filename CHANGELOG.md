@@ -54,3 +54,12 @@
 - **Concepts explained:** регистрация страницы в маршрутизации, навигация через `NavLink`, безопасность внешних ссылок (`target="_blank"`, `rel="noopener noreferrer"`), тестирование страницы через `MemoryRouter`.
 - **Results:** `pnpm test` — AboutPage тесты passed. `pnpm lint` — успешно. `pnpm format` — успешно.
 - **TODO:** Feature 7 (404 page), Feature 8 (unit tests coverage), Feature 9 (E2E Playwright), ветка routing_{account}, PR в routing, деплой с SPA fallback.
+
+## 2026-12-21 — Feature 7: 404 page
+
+- **Done:** Создана страница NotFoundPage (`src/pages/NotFoundPage/NotFoundPage.tsx`, `NotFoundPage.scss`) с заголовком «404», понятным сообщением «Oops! The page you are looking for does not exist.» и ссылкой «Back to home» на `/characters?page=1` через `Link` (React Router, без прямого манипулирования DOM). Дикий маршрут `<Route path="*" element={<NotFoundPage />} />` зарегистрирован в `src/App.tsx` вложенным в общий `AppLayout`, поэтому 404 рендерится внутри общей разметки с `Outlet`. Написаны unit-тесты `NotFoundPage.test.tsx` (проверка заголовка «404», текста сообщения, ссылки «Back to home» с правильным `href`).
+- **Options considered:** варианты не пересматривались — роутер, структура URL и декларативный режим зафиксированы в записи от 2026-12-17. Дикий маршрут — стандартный способ обработки неизвестных маршрутов в React Router.
+- **Decision & justification:** согласно записи от 2026-12-17 — React Router Declarative Mode, 404 через wildcard-маршрут `*` внутри `AppLayout`.
+- **Concepts explained:** wildcard-маршрут `path="*"` для обработки неизвестных маршрутов, вложенность в `AppLayout` через `Outlet`, навигация через `Link` вместо `window.location`, тестирование 404-страницы через `MemoryRouter`.
+- **Results:** `pnpm test` — NotFoundPage тесты passed. `pnpm lint` — успешно. `pnpm format` — успешно. Coverage (по данным прогона): 100% statements, branches, functions и lines.
+- **TODO:** Feature 8 (unit tests coverage), Feature 9 (E2E Playwright), ветка routing_{account}, PR в routing, деплой с SPA fallback.
