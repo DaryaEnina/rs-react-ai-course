@@ -45,3 +45,12 @@
 - **Decision & justification:** согласно записи от 2026-12-17 — поиск и страница в query-параметрах, смена поиска сбрасывает page на 1.
 - **Concepts explained:** `useSearchParams` для чтения/записи query-параметров, URL как источник истины для поиска и пагинации, отмена запросов AbortController, разделение логики между хуками и компонентами.
 - **Results:** `pnpm test` — 9 файлов, 64 теста passed. Исходный код и тесты не изменялись.
+
+## 2026-12-21 — Feature 6: About page
+
+- **Done:** Создана страница About (`src/pages/AboutPage/AboutPage.tsx`, `AboutPage.scss`) с информацией об авторе (имя, роль, ссылка на GitHub) и ссылкой на курс RS School React. Маршрут `/about` зарегистрирован в `src/App.tsx`. Ссылка на About добавлена в навигацию `AppLayout`. Написаны unit-тесты `AboutPage.test.tsx` (проверка информации об авторе, ссылок на GitHub и курс, атрибутов `target="_blank"` и `rel="noopener noreferrer"` внешних ссылок). Маршрут About покрыт тестом маршрутизации в `App.test.tsx`.
+- **Options considered:** варианты не пересматривались — роутер, структура URL и декларативный режим зафиксированы в записи от 2026-12-17. About — отдельная страница, не требует новых архитектурных решений.
+- **Decision & justification:** согласно записи от 2026-12-17 — React Router Declarative Mode, About через отдельный маршрут `/about` в общем `AppLayout` с `Outlet`.
+- **Concepts explained:** регистрация страницы в маршрутизации, навигация через `NavLink`, безопасность внешних ссылок (`target="_blank"`, `rel="noopener noreferrer"`), тестирование страницы через `MemoryRouter`.
+- **Results:** `pnpm test` — AboutPage тесты passed. `pnpm lint` — успешно. `pnpm format` — успешно.
+- **TODO:** Feature 7 (404 page), Feature 8 (unit tests coverage), Feature 9 (E2E Playwright), ветка routing_{account}, PR в routing, деплой с SPA fallback.
