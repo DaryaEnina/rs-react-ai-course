@@ -43,3 +43,17 @@ describe('App about route', () => {
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
   });
 });
+
+describe('App not found route', () => {
+  it('should render 404 page for unknown routes', () => {
+    renderApp('/unknown/path');
+
+    expectSharedLayout();
+    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute(
+      'href',
+      '/characters?page=1',
+    );
+  });
+});
