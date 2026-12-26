@@ -1,0 +1,71 @@
+@use '../../../../styles/variables' as *;
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: 12px;
+
+  &__image {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+  }
+
+  &__info {
+    flex: 1;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+
+  &__price {
+    color: $color-text-secondary;
+  }
+
+  &__quantity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    button {
+      width: 32px;
+      height: 32px;
+      border: 1px solid $color-border;
+      border-radius: 6px;
+      background: $color-surface;
+
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+    }
+  }
+
+  &__remove {
+    border: none;
+    background: transparent;
+    color: #c45b68;
+  }
+}
+
+@media (max-width: 600px) {
+  .cart-item {
+    flex-wrap: wrap;
+    gap: 12px;
+
+    &__image {
+      width: 64px;
+      height: 64px;
+    }
+
+    &__remove {
+      margin-left: auto;
+    }
+  }
+}

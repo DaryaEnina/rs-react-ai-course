@@ -1,0 +1,59 @@
+@use '../../styles/variables' as *;
+
+.header {
+  background: $color-surface;
+  border-bottom: 1px solid $color-border;
+
+  &__container {
+    max-width: $container-width;
+    min-height: 76px;
+    margin: 0 auto;
+    padding: 0 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__logo {
+    font-size: 26px;
+    font-weight: 700;
+
+    span {
+      color: $color-primary;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    gap: 36px;
+  }
+
+  &__link {
+    color: $color-text-secondary;
+    transition: color 0.2s;
+
+    &:hover,
+    &--active {
+      color: $color-primary;
+    }
+  }
+
+  &__cart {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+
+  &__cart-count {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: $color-primary;
+    color: white;
+    font-size: 13px;
+  }
+}

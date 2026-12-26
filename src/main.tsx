@@ -17,6 +17,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
+import './styles/global.scss';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {

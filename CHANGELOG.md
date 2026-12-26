@@ -16,3 +16,11 @@
 - **Обоснование:** решения предложены студентом; технических противоречий с требованиями Task 3 не выявлено.
 - **Концепции:** архитектура предложена студентом.
 - **TODO:** стратегия тестов (unit/E2E), E2E scope (Playwright), роутер, рационал Context vs store для Feature 6, опциональная персистентность темы.
+
+## 2026-12-26 — Фичи 2–3: Redux Toolkit store, products и cart
+
+- **Сделано:** Реализованы Feature 2 (RTK + React-Redux, `configureStore` с слайсами `products`/`cart`, `Provider` в `main.tsx`) и Feature 3 (каталог через `fetchProducts`, `ProductCard` с `addToCart`, `CartPage` с `updateQuantity`/`removeFromCart` и производными `total` через `createSelector`, `Header` с `selectCartCount`). `CartItem` хранит только `productId` + `quantity`; `total` и `count` не хранятся. `addToCart` инкрементирует существующую позицию (частичное обновление). Проверки: `pnpm lint` OK, `pnpm build` OK (tsc + vite build), `pnpm format:fix` применён к 5 файлам.
+- **Рассмотренные варианты:** Форма стора/слайсов (products/cart, CartItem id+quantity vs копия товара, производные vs хранимые) и partial updates — согласованы с предыдущим решением. Чтение: `docs/state-management.md` → Redux Toolkit.
+- **Решение и обоснование:** Реализация соответствует зафиксированным решениям: два slice, `CartItem` только `productId`/`quantity`, производные данные через `createSelector`, отдельные селекторы для `Header`/`CartPage`. Smoke-тест `App.test.tsx` устарел и падает: не обёрнут в `<Provider>` (и селектор заголовка `/mini-shop/i` больше не соответствует текущей разметке).
+- **Концепции:** n/a (код выполнен студентом; coach проверил соответствие принятым решениям).
+- **TODO:** обновить/исправить устаревший smoke-тест (Provider + актуальный heading) и вернуть зелёные тесты; затем Feature 4 (cart summary/flyout), Feature 5 (theme Context), Feature 7 (persistence middleware — решение уже принято).
