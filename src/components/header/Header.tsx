@@ -3,10 +3,12 @@ import { useAppSelector } from '../../store/hooks';
 import { selectCartCount } from '../../store/cart/cartSelectors';
 import { useState } from 'react';
 import { CartSummary } from '../cart-summary/CartSummary';
+import { useTheme } from '../../context/theme/ThemeContext';
 import './Header.scss';
 
 export const Header = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const cartCount = useAppSelector(selectCartCount);
 
   return (
@@ -25,6 +27,15 @@ export const Header = () => {
             Catalog
           </NavLink>
         </nav>
+
+        <button
+          className="header__theme-toggle"
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+        >
+          {theme === 'light' ? '☾' : '☀'}
+        </button>
 
         <div className="header__cart-wrapper">
           <button

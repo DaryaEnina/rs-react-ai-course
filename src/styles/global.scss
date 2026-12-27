@@ -6,9 +6,12 @@
 
 body {
   margin: 0;
-  background: $color-background;
-  color: $color-text;
+  background: var(--color-background);
+  color: var(--color-text);
   font-family: Arial, sans-serif;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 button,
