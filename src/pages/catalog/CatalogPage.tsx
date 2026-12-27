@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { fetchProducts } from '../../store/products/productsThunks';
+import { useAppSelector } from '../../store/hooks';
 import {
   selectProducts,
   selectProductsError,
@@ -10,17 +8,11 @@ import { ProductCard } from '../../components/product-card/ProductCard';
 import './CatalogPage.scss';
 
 export const CatalogPage = () => {
-  const dispatch = useAppDispatch();
-
   const products = useAppSelector(selectProducts);
   const status = useAppSelector(selectProductsStatus);
   const error = useAppSelector(selectProductsError);
 
-  useEffect(() => {
-    dispatch(fetchProducts());
-  }, [dispatch]);
-
-  if (status === 'loading') {
+  if (status === 'loading' || status === 'idle') {
     return <p>Loading products...</p>;
   }
 

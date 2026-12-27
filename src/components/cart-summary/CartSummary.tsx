@@ -15,12 +15,19 @@ export const CartSummary = ({ onClose }: CartSummaryProps) => {
   const items = useAppSelector(selectCartProducts);
   const count = useAppSelector(selectCartCount);
   const total = useAppSelector(selectCartTotal);
+  const status = useAppSelector((state) => state.products.status);
+
+  const isLoading = status === 'idle' || status === 'loading';
 
   return (
     <div className="cart-summary">
       <h2 className="cart-summary__title">Your cart</h2>
 
-      {items.length === 0 ? (
+      {isLoading ? (
+        <p>Loading cart...</p>
+      ) : status === 'failed' ? (
+        <p>Failed to load cart items.</p>
+      ) : items.length === 0 ? (
         <p className="cart-summary__empty">Your cart is empty</p>
       ) : (
         <ul className="cart-summary__list">
