@@ -1,9 +1,12 @@
 import { NavLink } from 'react-router-dom';
 import { useAppSelector } from '../../store/hooks';
 import { selectCartCount } from '../../store/cart/cartSelectors';
+import { useState } from 'react';
+import { CartSummary } from '../cart-summary/CartSummary';
 import './Header.scss';
 
 export const Header = () => {
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const cartCount = useAppSelector(selectCartCount);
 
   return (
@@ -23,10 +26,20 @@ export const Header = () => {
           </NavLink>
         </nav>
 
-        <NavLink to="/cart" className="header__cart">
-          <span>Cart</span>
-          <span className="header__cart-count">{cartCount}</span>
-        </NavLink>
+        <div className="header__cart-wrapper">
+          <button
+            className="header__cart"
+            type="button"
+            onClick={() => setIsCartOpen((prev) => !prev)}
+            aria-expanded={isCartOpen}
+            aria-label={`Cart, ${cartCount} items`}
+          >
+            <span>Cart</span>
+            <span className="header__cart-count">{cartCount}</span>
+          </button>
+
+          {isCartOpen && <CartSummary onClose={() => setIsCartOpen(false)} />}
+        </div>
       </div>
     </header>
   );

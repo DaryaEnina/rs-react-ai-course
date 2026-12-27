@@ -39,11 +39,35 @@
     }
   }
 
+  &__cart-wrapper {
+    position: relative;
+  }
+
   &__cart {
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid $color-border;
+    border-radius: 8px;
+    background: $color-surface;
+    color: $color-text;
+    font: inherit;
     font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
+
+    &:hover {
+      border-color: $color-primary;
+      background: #f5f0fb;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 3px;
+    }
   }
 
   &__cart-count {
