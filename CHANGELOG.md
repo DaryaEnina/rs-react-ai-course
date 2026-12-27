@@ -32,3 +32,11 @@
 - **Решение и обоснование:** Реализация соответствует принятым решениям: производные данные через `createSelector`, `CartItem = { productId, quantity }`, избирательные подписки через `useSelector` (каталог не перерисовывается при изменении корзины). Проверки: `pnpm lint` OK, `pnpm format` OK, `pnpm build` OK.
 - **Концепции:** n/a.
 - **TODO:** исправить устаревший smoke-тест `App.test.tsx` (Provider, актуальный heading) и вернуть зелёные тесты; Feature 5 (theme Context), Feature 7 (persistence middleware — решение уже принято), Feature 8 (unit тесты), Feature 9 (E2E).
+
+## 2026-12-27 — Фича 5: Тема через Context API
+
+- **Сделано:** Реализована Feature 5 — светлая/тёмная тема через React Context. `ThemeContext.tsx`: `Theme = 'light' | 'dark'`, `useState<Theme>('light')`, `toggleTheme`, `ThemeProvider` оборачивает детей в `<div data-theme={theme}>` (декларативно, без `useEffect`/прямого DOM), хук `useTheme` с защитой от использования вне провайдера. `Header.tsx`: кнопка переключения темы через `useTheme()` (иконка ☾/☀, `aria-label`). `main.tsx`: `ThemeProvider` охватывает `<App />` — тема доступна всему приложению. `global.scss` + `_variables.scss`: CSS custom properties под `:root` и `[data-theme='dark']`, применяются к `body`. Реализация соответствует зафиксированному ранее решению (Context для темы, `useReducer` не нужен).
+- **Рассмотренные варианты:** не требуется — форма темы согласована ранее (архитектурные решения).
+- **Решение и обоснование:** Тема в Context, а не в сторе — меняется редко, нет смысла в избирательных подписках; `useState` достаточно для двух состояний. Проверки: `pnpm lint` OK, `pnpm format` OK, `pnpm build` OK.
+- **Концепции:** n/a.
+- **TODO:** исправить устаревший smoke-тест `App.test.tsx` (Provider, актуальный heading) и вернуть зелёные тесты; Feature 7 (persistence middleware — решение уже принято), Feature 8 (unit тесты), Feature 9 (E2E), рационал Context vs store для Feature 6 (реализация темы и корзины даёт материал для рационала).
