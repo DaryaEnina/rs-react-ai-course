@@ -1,4 +1,4 @@
-# Decision log — Mini-shop (Task 3)
+﻿# Decision log — Mini-shop (Task 3)
 
 ## 2026-12-26 — Архитектурные решения (старт)
 
@@ -56,3 +56,12 @@
 - **Решение и обоснование:** middleware держат логику хранения отдельно от UI, Redux остаётся источником правды, персистентность не зависит от компонентов. Проверки: `pnpm lint` OK, `pnpm format` OK, `pnpm build` OK.
 - **Концепции:** n/a.
 - **TODO:** исправить устаревший smoke-тест `App.test.tsx` (Provider, актуальный heading) и вернуть зелёные тесты; Feature 8 (unit тесты), Feature 9 (E2E).
+
+## 2026-12-28 — Feature 8: Unit tests (Vitest + RTL)
+
+- **Сделано:** Добавлены unit-тесты для стора (slice/actions/selectors), компонентов и theme context; App.test.tsx обновлён под Provider. Все 97 тестов проходят; покрытие 100% по statements/branches/functions/lines.
+- **Рассмотренные варианты:** Unit-тесты vs component-level vs E2E; мок API продуктов; тестирование theme context.
+- **Решение и обоснование:** Declined by student — тесты написаны студентом; проверено зелёным прогоном pnpm test --run --coverage. Обоснование не дано.
+- **Концепции:** n/a
+- **TODO:** Feature 9 (E2E Playwright).
+
