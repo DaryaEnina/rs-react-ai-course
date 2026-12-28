@@ -5,5 +5,5 @@ import { test, expect } from '@playwright/test';
 // add to cart, change quantity, the cart persists across navigation and reload, toggle the theme.
 test('app loads and shows the starting heading', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /mini-shop/iu })).toBeVisible();
+  await expect(page.getByRole('link', { name: /minishop/iu })).toBeVisible();
 });
