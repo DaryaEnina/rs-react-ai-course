@@ -64,4 +64,3 @@
 - **Решение и обоснование:** Declined by student — тесты написаны студентом; проверено зелёным прогоном pnpm test --run --coverage. Обоснование не дано.
 - **Концепции:** n/a
 - **TODO:** Feature 9 (E2E Playwright).
-
