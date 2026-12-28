@@ -1,0 +1,28 @@
+@use '../../styles/variables' as *;
+
+.cart {
+  &__title {
+    margin: 0 0 32px;
+    font-size: 32px;
+  }
+
+  &__empty {
+    color: var(--color-text-secondary);
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__summary {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+    font-size: 22px;
+  }
+}
